@@ -270,15 +270,20 @@ class _PlayerPageState extends State<PlayerPage> {
                     playing = !playing;
                   }),
                 ),
-                TextButton(
-                  onPressed: () => set(() => sec = {2: 3, 3: 5, 5: 2}[sec]!),
-                  child: Text('$sec giây mỗi ảnh', style: const TextStyle(color: sand)),
+                Expanded(
+                  child: Wrap(
+                    children: [
+                      TextButton(
+                        onPressed: () => set(() => sec = {2: 3, 3: 5, 5: 2}[sec]!),
+                        child: Text('$sec giây mỗi ảnh', style: const TextStyle(color: sand)),
+                      ),
+                      TextButton(
+                        onPressed: () => set(() => cap = !cap),
+                        child: Text(cap ? 'Có chữ' : 'Không chữ', style: const TextStyle(color: sand)),
+                      ),
+                    ],
+                  ),
                 ),
-                TextButton(
-                  onPressed: () => set(() => cap = !cap),
-                  child: Text(cap ? 'Có chữ' : 'Không chữ', style: const TextStyle(color: sand)),
-                ),
-                const Spacer(),
                 IconButton(color: Colors.white, tooltip: 'Đóng', icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
               ],
             ),
