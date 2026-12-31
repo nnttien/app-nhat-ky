@@ -4,39 +4,48 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: apk
   cancel-in-progress: true
 env:
   FLUTTER: 3.50.4
 jobs:
-  apk:
+  phan-tich:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/chuan-bi
+      - run: bash ci/chay.sh flutter analyze --no-fatal-infos --no-fatal-warnings
+  kiem-thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/chuan-bi
+      - run: bash ci/chay.sh flutter test
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - name: Cài Flutter
-        run: |
-          curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$HOME"
-          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
-      - name: Tải phông chữ
-        run: |
-          mkdir -p fonts
-          for f in bevietnampro/BeVietnamPro-Regular bevietnampro/BeVietnamPro-Italic bevietnampro/BeVietnamPro-SemiBold bevietnampro/BeVietnamPro-Bold mali/Mali-Bold; do
-            curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf" -o "fonts/$(basename "$f").ttf"
-          done
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.FLUTTER }}-${{ hashFiles('pubspec.yaml', 'android_them/them.gradle.kts') }}
+          restore-keys: gradle-${{ env.FLUTTER }}-
+      - uses: ./.github/actions/chuan-bi
       - name: Dựng thư mục Android
         run: |
           flutter create --no-pub --platforms android --org vn.mymy --project-name mymy "$RUNNER_TEMP/mymy"
           cp -r "$RUNNER_TEMP/mymy/android" android
           cp -r android_them/app/. android/app/
           cat android_them/them.gradle.kts >> android/app/build.gradle.kts
-      - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - run: flutter test
       - name: Khóa ký
         env:
           KEY: ${{ secrets.MYMY_KEYSTORE_BASE64 }}
@@ -48,15 +57,27 @@ jobs:
       - name: Build
         env:
           MYMY_KEY_PASSWORD: ${{ secrets.MYMY_KEY_PASSWORD }}
-        run: flutter build apk --release --build-number=${{ github.run_number }}
+        run: bash ci/chay.sh flutter build apk --release --build-number=${{ github.run_number }}
       - name: Dừng nếu chưa có khóa ký
         if: env.MYMY_KEYSTORE == ''
         run: |
-          echo "::error::Code build được, nhưng chưa có secret MYMY_KEYSTORE_BASE64 nên không phát hành APK. APK ký tạm sẽ không cập nhật đè được."
+          echo "::error::Code build được, nhưng chưa có secret MYMY_KEYSTORE_BASE64 nên không phát hành APK."
           exit 1
-      - name: Phát hành
-        env:
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+  phat-hanh:
+    needs: [phan-tich, kiem-thu, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk MyMy.apk
-          gh release create "v${{ github.run_number }}" MyMy.apk --title "MyMy bản ${{ github.run_number }}" --notes "Mở trang này trên điện thoại, tải MyMy.apk rồi bấm cài. Cài đè lên bản cũ, không cần gỡ."
+          mv app-release.apk MyMy.apk
+          gh release create "v${{ github.run_number }}" MyMy.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MyMy bản ${{ github.run_number }}" --notes "Mở trang này trên điện thoại, tải MyMy.apk rồi bấm cài. Cài đè lên bản cũ, không cần gỡ."

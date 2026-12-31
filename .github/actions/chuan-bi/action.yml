@@ -1,0 +1,28 @@
+name: Chuẩn bị
+description: Cài Flutter, phông chữ và thư viện
+runs:
+  using: composite
+  steps:
+    - id: sdk
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/flutter
+          ~/.pub-cache
+        key: flutter-${{ env.FLUTTER }}-${{ hashFiles('pubspec.yaml') }}
+    - if: steps.sdk.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        rm -rf "$HOME/flutter"
+        curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$HOME"
+    - shell: bash
+      run: |
+        echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+        mkdir -p fonts
+        for f in bevietnampro/BeVietnamPro-Regular bevietnampro/BeVietnamPro-Italic bevietnampro/BeVietnamPro-SemiBold bevietnampro/BeVietnamPro-Bold mali/Mali-Bold; do
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf" -o "fonts/$(basename "$f").ttf" &
+        done
+        wait
+        test "$(ls fonts/*.ttf | wc -l)" = 5
+    - shell: bash
+      run: bash ci/chay.sh flutter pub get
