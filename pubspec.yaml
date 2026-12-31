@@ -1,0 +1,38 @@
+name: mymy
+description: MyMy, nhật ký ảnh theo ngày.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.14.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  sqflite: ^2.4.8
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  image_picker: ^1.2.4
+  photo_manager: ^3.13.0
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.0
+  pdf: ^3.14.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: BeVietnam
+      fonts:
+        - asset: fonts/BeVietnamPro-Regular.ttf
+        - asset: fonts/BeVietnamPro-Italic.ttf
+          style: italic
+        - asset: fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+    - family: Mali
+      fonts:
+        - asset: fonts/Mali-Bold.ttf
+          weight: 700

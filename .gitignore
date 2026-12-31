@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+android/
+fonts/
+*.jks
+*.keystore
+khoa-ky/
+.flutter-plugins-dependencies
