@@ -73,6 +73,9 @@ class Remind {
     return _queue = _queue.then((_) => _sync()).catchError((Object _) {});
   }
 
+  /// Số lời nhắc đang được máy giữ, dùng khi kiểm thử.
+  static Future<int> pending() async => (await _n.pendingNotificationRequests()).length;
+
   static Future<void> _sync() async {
     await _n.cancelAllPendingNotifications();
     for (final r in planReminders(store, DateTime.now())) {

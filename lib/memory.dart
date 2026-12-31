@@ -110,7 +110,7 @@ class _MemoryPageState extends State<MemoryPage> {
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 4,
                   crossAxisSpacing: 4,
-                  children: [for (final a in phone[y]!) Rounded(radius: 8, child: Thumb(a, key: ValueKey(a.id)))],
+                  children: [for (final a in phone[y]!) Rounded(radius: 8, child: PhoneThumb(a, key: ValueKey(a.id)))],
                 ),
                 Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => write(y), child: const Text('Viết nhật ký từ các ảnh này'))),
               ],

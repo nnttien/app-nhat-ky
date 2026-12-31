@@ -44,14 +44,14 @@ class Gallery {
   }
 }
 
-class Thumb extends StatefulWidget {
-  const Thumb(this.asset, {super.key});
+class PhoneThumb extends StatefulWidget {
+  const PhoneThumb(this.asset, {super.key});
   final AssetEntity asset;
   @override
-  State<Thumb> createState() => _ThumbState();
+  State<PhoneThumb> createState() => _PhoneThumbState();
 }
 
-class _ThumbState extends State<Thumb> {
+class _PhoneThumbState extends State<PhoneThumb> {
   late final Future<Uint8List?> data = widget.asset.thumbnailDataWithSize(const ThumbnailSize.square(300));
   @override
   Widget build(BuildContext context) => FutureBuilder(

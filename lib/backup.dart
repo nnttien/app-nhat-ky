@@ -82,6 +82,13 @@ Future<int?> importZip() async {
 }
 
 Future<bool> exportPdf(List<Entry> es, String name) async {
+  final f = await buildPdf(es);
+  final ok = await Native.saveAs(f.path, name, 'application/pdf');
+  await f.delete();
+  return ok;
+}
+
+Future<File> buildPdf(List<Entry> es) async {
   Future<pw.Font> font(String n) async => pw.Font.ttf(await rootBundle.load('fonts/$n.ttf'));
   final head = await font('Mali-Bold');
   final doc = pw.Document(
@@ -146,8 +153,5 @@ Future<bool> exportPdf(List<Entry> es, String name) async {
   }
   doc.addPage(pw.MultiPage(pageFormat: PdfPageFormat.a4, maxPages: 20000, build: (_) => w));
   final f = File(p.join((await getTemporaryDirectory()).path, 'xuat.pdf'));
-  await f.writeAsBytes(await doc.save());
-  final ok = await Native.saveAs(f.path, name, 'application/pdf');
-  await f.delete();
-  return ok;
+  return f.writeAsBytes(await doc.save());
 }

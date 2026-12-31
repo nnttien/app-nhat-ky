@@ -188,7 +188,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   scrollDirection: Axis.horizontal,
                   itemCount: fresh.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) => SizedBox(width: 92, child: Rounded(child: Thumb(fresh[i], key: ValueKey(fresh[i].id)))),
+                  itemBuilder: (_, i) => SizedBox(width: 92, child: Rounded(child: PhoneThumb(fresh[i], key: ValueKey(fresh[i].id)))),
                 ),
               ),
             ),
